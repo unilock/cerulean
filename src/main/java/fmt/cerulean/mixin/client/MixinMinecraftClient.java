@@ -1,5 +1,6 @@
 package fmt.cerulean.mixin.client;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import fmt.cerulean.block.entity.WellBlockEntity;
 import fmt.cerulean.client.ClientState;
 import fmt.cerulean.client.particle.StarParticleType;
@@ -88,10 +89,8 @@ public abstract class MixinMinecraftClient {
 		}
 	}
 
-	@Inject(method = "handleBlockBreaking", at = @At(value = "INVOKE", target =
-		"Lnet/minecraft/client/particle/ParticleManager;addBlockBreakingParticles(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)V", shift = At.Shift.AFTER),
-		locals = LocalCapture.CAPTURE_FAILHARD)
-	private void cerulean$starwellBreaking(boolean breaking, CallbackInfo ci, BlockHitResult blockHitResult, BlockPos pos, Direction direction) {
+	@Inject(method = "handleBlockBreaking", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleManager;addBlockBreakingParticles(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)V", shift = At.Shift.AFTER))
+	private void cerulean$starwellBreaking(CallbackInfo ci, @Local BlockPos pos) {
 		BlockEntity be = this.world.getBlockEntity(pos);
 		if (be instanceof FlowUser flow) {
 			Random random = this.world.random;

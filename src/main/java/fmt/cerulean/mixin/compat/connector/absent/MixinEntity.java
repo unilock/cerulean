@@ -1,4 +1,4 @@
-package fmt.cerulean.mixin;
+package fmt.cerulean.mixin.compat.connector.absent;
 
 import fmt.cerulean.entity.PlasticSwimming;
 import fmt.cerulean.registry.CeruleanFluids;
@@ -11,7 +11,6 @@ import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
@@ -32,8 +31,6 @@ public abstract class MixinEntity implements PlasticSwimming {
 	@Shadow public abstract double getZ();
 
 	@Shadow public abstract World getWorld();
-
-	@Shadow public abstract Box getBoundingBox();
 
 	@Inject(method = "onSwimmingStart", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;floor(D)I"), cancellable = true)
 	public void cerulean(CallbackInfo ci) {

@@ -34,8 +34,6 @@ import com.google.common.collect.Sets;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.impl.FabricLoaderImpl;
-import net.fabricmc.loader.impl.transformer.EnvironmentStrippingData;
 
 public class Soul implements IMixinConfigPlugin {
 	private static final String UNSPOKEN = "fmt/cerulean/mixin/$";
@@ -89,15 +87,16 @@ public class Soul implements IMixinConfigPlugin {
 
 	@Override
 	public void onLoad(String mixinPackage) {
-		if (AMBIENT) {
-			try {
-				Deceive.them().all(new Will());
-			} catch (ReflectiveOperationException e) {
-				System.err.println("Falling with no jolt awake");
-				e.printStackTrace();
-			}
-			return;
-		}
+		// TODO: NeoForge does not handle ClassNotFoundExceptions gracefully
+//		if (AMBIENT) {
+//			try {
+//				Deceive.them().all(new Will());
+//			} catch (ReflectiveOperationException e) {
+//				System.err.println("Falling with no jolt awake");
+//				e.printStackTrace();
+//			}
+//			return;
+//		}
 		String holy = "fmt/cerulean/compat";
 		String unholy = "fmt/cerulean/mixin";
 		Set<String> targets = Sets.newHashSet();
@@ -120,19 +119,20 @@ public class Soul implements IMixinConfigPlugin {
 									if (s.startsWith("/")) {
 										s = s.substring(1);
 									}
-									if (c.getMetadata().getId().equals("minecraft") && FabricLoader.getInstance().isDevelopmentEnvironment()) {
-										try {
-											byte[] b = Files.readAllBytes(p);
-											ClassReader reader = new ClassReader(b);
-											EnvironmentStrippingData data = new EnvironmentStrippingData(FabricLoaderImpl.ASM_VERSION, env.toString());
-											reader.accept(data, ClassReader.SKIP_CODE | ClassReader.SKIP_FRAMES);
-											if (data.stripEntireClass()) {
-												return;
-											}
-										} catch (Exception e) {
-											e.printStackTrace();
-										}
-									}
+									// TODO: EnvironmentStrippingData does not exist under Sinytra Connector
+//									if (c.getMetadata().getId().equals("minecraft") && FabricLoader.getInstance().isDevelopmentEnvironment()) {
+//										try {
+//											byte[] b = Files.readAllBytes(p);
+//											ClassReader reader = new ClassReader(b);
+//											EnvironmentStrippingData data = new EnvironmentStrippingData(FabricLoaderImpl.ASM_VERSION, env.toString());
+//											reader.accept(data, ClassReader.SKIP_CODE | ClassReader.SKIP_FRAMES);
+//											if (data.stripEntireClass()) {
+//												return;
+//											}
+//										} catch (Exception e) {
+//											e.printStackTrace();
+//										}
+//									}
 									if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
 										if (s.toLowerCase().contains("client")) {
 											return;
@@ -170,6 +170,16 @@ public class Soul implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+		if (mixinClassName.startsWith("fmt.cerulean.mixin.compat.")) {
+			String[] parts = mixinClassName.substring(26).split("\\.");
+			if ("absent".equals(parts[1])) {
+				return !FabricLoader.getInstance().isModLoaded(parts[0]);
+			}
+			if ("present".equals(parts[1])) {
+				return FabricLoader.getInstance().isModLoaded(parts[0]);
+			}
+		}
+
 		return true;
 	}
 
